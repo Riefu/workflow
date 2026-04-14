@@ -21,6 +21,8 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <limits.h>
+#include <string.h>
 #include <utility>
 #include <string>
 #include "workflow/HttpMessage.h"
@@ -65,7 +67,20 @@ void process(WFHttpTask *server_task, const char *root)
 
 	resp->add_header_pair("Server", "Sogou C++ Workflow Server");
 
-	int fd = open(abs_path.c_str(), O_RDONLY);
+	/* Resolve the real path to prevent directory traversal attacks.
+	 * Ensure the resolved path stays within the root directory. */
+	char real_root[PATH_MAX];
+	char real_file[PATH_MAX];
+
+	if (!realpath(root, real_root) || !realpath(abs_path.c_str(), real_file) ||
+		strncmp(real_file, real_root, strlen(real_root)) != 0)
+	{
+		resp->set_status_code("403");
+		resp->append_output_body("<html>403 Forbidden.</html>");
+		return;
+	}
+
+	int fd = open(real_file, O_RDONLY);
 	if (fd >= 0)
 	{
 		size_t size = lseek(fd, 0, SEEK_END);

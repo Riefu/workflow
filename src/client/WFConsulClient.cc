@@ -211,7 +211,6 @@ std::string WFConsulTask::generate_discover_request()
 	url += "&ns=" + this->service.service_namespace;
 	std::string passing = this->config.get_passing() ? "true" : "false";
 	url += "&passing=" + passing;
-	url += "&token=" + this->config.get_token();
 	url += "&filter=" + this->config.get_filter_expr();
 
 	//consul blocking query
@@ -232,6 +231,10 @@ WFHttpTask *WFConsulTask::create_discover_task()
 	HttpRequest *req = task->get_req();
 
 	req->add_header_pair("Content-Type", "application/json");
+
+	if (!this->config.get_token().empty())
+		req->add_header_pair("X-Consul-Token", this->config.get_token());
+
 	task->user_data = this;
 	return task;
 }
@@ -240,8 +243,7 @@ WFHttpTask *WFConsulTask::create_list_service_task()
 {
 	std::string url = this->proxy_url;
 
-	url += "/v1/catalog/services?token=" + this->config.get_token();
-	url += "&dc=" + this->config.get_datacenter();
+	url += "/v1/catalog/services?dc=" + this->config.get_datacenter();
 	url += "&ns=" + this->service.service_namespace;
 	
 	WFHttpTask *task = WFTaskFactory::create_http_task(url, 0, this->retry_max,
@@ -249,6 +251,10 @@ WFHttpTask *WFConsulTask::create_list_service_task()
 	HttpRequest *req = task->get_req();
 
 	req->add_header_pair("Content-Type", "application/json");
+
+	if (!this->config.get_token().empty())
+		req->add_header_pair("X-Consul-Token", this->config.get_token());
+
 	task->user_data = this;
 	return task;
 }

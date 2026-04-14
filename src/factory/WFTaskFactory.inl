@@ -514,7 +514,7 @@ WFNetworkTaskFactory<REQ, RESP>::create_client_task(TransportType type,
 	std::string url = "scheme://";
 	ParsedURI uri;
 
-	sprintf(buf, "%u", port);
+	snprintf(buf, sizeof(buf), "%u", port);
 	url += host;
 	url += ":";
 	url += buf;
@@ -643,7 +643,7 @@ WFThreadTaskFactory<INPUT, OUTPUT>::create_multi_thread_task(const std::string& 
 
 	for (i = 0; i < nthreads; i++)
 	{
-		sprintf(buf, "-%zu@MTT", i);
+		snprintf(buf, sizeof(buf), "-%zu@MTT", i);
 		tasks[i] = new __WFThreadTask__<INPUT, OUTPUT>
 							(WFGlobal::get_exec_queue(queue_name + buf),
 							 WFGlobal::get_compute_executor(),

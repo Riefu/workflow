@@ -31,6 +31,24 @@
 #include "workflow/WFHttpServer.h"
 #include "workflow/WFFacilities.h"
 
+static std::string html_encode(const char *str)
+{
+	std::string result;
+	for (; *str; str++)
+	{
+		switch (*str)
+		{
+		case '&':  result += "&amp;";  break;
+		case '<':  result += "&lt;";   break;
+		case '>':  result += "&gt;";   break;
+		case '"': result += "&quot;"; break;
+		case '\'': result += "&#39;";  break;
+		default:   result += *str;      break;
+		}
+	}
+	return result;
+}
+
 void process(WFHttpTask *server_task)
 {
 	protocol::HttpRequest *req = server_task->get_req();
@@ -44,13 +62,17 @@ void process(WFHttpTask *server_task)
 
 	/* Set response message body. */
 	resp->append_output_body_nocopy("<html>", 6);
-	len = snprintf(buf, 8192, "<p>%s %s %s</p>", req->get_method(),
-				   req->get_request_uri(), req->get_http_version());
+	len = snprintf(buf, 8192, "<p>%s %s %s</p>",
+				   html_encode(req->get_method()).c_str(),
+				   html_encode(req->get_request_uri()).c_str(),
+				   html_encode(req->get_http_version()).c_str());
 	resp->append_output_body(buf, len);
 
 	while (cursor.next(name, value))
 	{
-		len = snprintf(buf, 8192, "<p>%s: %s</p>", name.c_str(), value.c_str());
+		len = snprintf(buf, 8192, "<p>%s: %s</p>",
+					   html_encode(name.c_str()).c_str(),
+					   html_encode(value.c_str()).c_str());
 		resp->append_output_body(buf, len);
 	}
 
@@ -86,7 +108,7 @@ void process(WFHttpTask *server_task)
 		port = ntohs(sin6->sin6_port);
 	}
 	else
-		strcpy(addrstr, "Unknown");
+		snprintf(addrstr, sizeof(addrstr), "Unknown");
 
 	fprintf(stderr, "Peer address: %s:%d, seq: %lld.\n",
 			addrstr, port, seq);

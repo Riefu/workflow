@@ -99,7 +99,7 @@ CommMessageOut *ComplexRedisTask::message_out()
 			auto *select_req = new RedisRequest;
 			char buf[32];
 
-			sprintf(buf, "%d", db_num_);
+			snprintf(buf, sizeof(buf), "%d", db_num_);
 			select_req->set_request("SELECT", {buf});
 			return select_req;
 		}
@@ -163,10 +163,11 @@ bool ComplexRedisTask::init_success()
 	if (uri_.path && uri_.path[0] == '/' && uri_.path[1])
 		db_num_ = atoi(uri_.path + 1);
 
-	size_t info_len = password_.size() + 32 + 16;
+	size_t info_len = 64;
 	char *info = new char[info_len];
 
-	sprintf(info, "redis|pass:%s|db:%d", password_.c_str(), db_num_);
+	snprintf(info, info_len, "redis|pass:%s|db:%d",
+			 password_.empty() ? "" : "******", db_num_);
 	this->WFComplexClientTask::set_transport_type(type);
 	this->WFComplexClientTask::set_info(info);
 
