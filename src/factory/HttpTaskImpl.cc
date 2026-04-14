@@ -92,7 +92,7 @@ CommMessageOut *ComplexHttpTask::message_out()
 			header.name = "Content-Length";
 			header.name_len = strlen("Content-Length");
 			header.value = buf;
-			header.value_len = sprintf(buf, "%zu", body_size);
+			header.value_len = snprintf(buf, sizeof(buf), "%zu", body_size);
 			req->add_header(&header);
 		}
 	}
@@ -904,7 +904,7 @@ CommMessageOut *WFHttpServerTask::message_out()
 		header.name = "Content-Length";
 		header.name_len = strlen("Content-Length");
 		header.value = buf;
-		header.value_len = sprintf(buf, "%zu", resp->get_output_body_size());
+		header.value_len = snprintf(buf, sizeof(buf), "%zu", resp->get_output_body_size());
 		resp->add_header(&header);
 	}
 

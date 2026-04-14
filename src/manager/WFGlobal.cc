@@ -180,7 +180,14 @@ public:
 	}
 
 	SSL_CTX *get_ssl_client_ctx() { return ssl_client_ctx_; }
-	SSL_CTX *new_ssl_server_ctx() { return SSL_CTX_new(SSLv23_server_method()); }
+	SSL_CTX *new_ssl_server_ctx()
+	{
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+		return SSL_CTX_new(TLS_server_method());
+#else
+		return SSL_CTX_new(SSLv23_server_method());
+#endif
+	}
 
 private:
 	__SSLManager()
@@ -194,7 +201,11 @@ private:
 		//OpenSSL_add_all_algorithms();
 #endif
 
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+		ssl_client_ctx_ = SSL_CTX_new(TLS_client_method());
+#else
 		ssl_client_ctx_ = SSL_CTX_new(SSLv23_client_method());
+#endif
 		if (ssl_client_ctx_ == NULL)
 			abort();
 	}
