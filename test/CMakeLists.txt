@@ -41,6 +41,7 @@ set(TEST_LIST
 	dns_unittest
 	resource_unittest
 	uriparser_unittest
+	package_unittest
 )
 
 if (APPLE)
